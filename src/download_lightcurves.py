@@ -21,7 +21,7 @@ def download_one(kepid: int) -> pd.DataFrame | None:
 
 def main():
     LC_DIR.mkdir(parents=True, exist_ok=True)
-    sample = pd.read_csv(SAMPLE_PATH).head(5)
+    sample = pd.read_csv(SAMPLE_PATH)
 
     if MANIFEST_PATH.exists():
         manifest = pd.read_csv(MANIFEST_PATH)
@@ -31,10 +31,10 @@ def main():
         manifest = pd.DataFrame(columns=["kepoi_name", "kepid", "status", "n_points"])
         done = set()
 
-    todo = sample[~sample["kepoi_name"].isin(done)]
+    todo = sample[~sample["kepoi_name"].isin(done)].sample(frac=1, random_state=0)
     print(f"To download: {len(todo)} KOIs")
 
-    for i, row in enumerate(todo.itertuples(), 1):
+    for i, row in enumerate(todo.itertuples(), 1): 
         out_path = LC_DIR / f"{row.kepoi_name}.csv"
         try:
             lc_df = download_one(row.kepid)
